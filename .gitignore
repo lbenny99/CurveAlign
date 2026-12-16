@@ -1,0 +1,13 @@
+/results/
+/data/
+/TreeAlign/
+*.pkl
+*.csv
+*.csv.gz
+*.newick
+*.h5ad
+*.pdf
+*.png
+__pycache__/
+.venv/
+.DS_Store
