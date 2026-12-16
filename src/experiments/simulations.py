@@ -2,7 +2,7 @@
 import contextlib, io, time
 import numpy as np
 import pandas as pd
-from src.curvealign import LibrarySizeNBEM
+from src.curvealign import CurveAlign
 from src.experiments.common import MODEL, example_data, run_treealign, parser
 
 CFG = dict(seeds=[1,2,3], ta_repeat=3, n_genes=500, n_cells=1000,
@@ -189,7 +189,7 @@ def evaluate_dataset(d, methods=("ours", "TreeAlign", "CloneAlign"), model_kw=No
     CN, truth, ftrue, ttrue = d["CN"], d["true_clone"], d["true_f"], d["true_type"]
     rows, fit = [], None
     if "ours" in methods:
-        m = LibrarySizeNBEM(**{**CFG["model_kw"], **(model_kw or {})})
+        m = CurveAlign(**{**CFG["model_kw"], **(model_kw or {})})
         m.fit(d["X"], CN, library_sizes=d["X"].sum(axis=1), offset_bins=32)
         fh = pd.DataFrame(m.gene_curve_at_states(), index=CN.index, columns=CN.columns)
         rows.append(dict(method="ours", **assignment_metrics(m.clone_assignment(), truth),

@@ -6,7 +6,7 @@ import pandas as pd
 from scipy.special import gammaln, digamma, logsumexp, expit
 from scipy.optimize import minimize, nnls
 
-class LibrarySizeNBEM:
+class CurveAlign:
     def __init__(self, K=10, gamma=.5, max_iter=150, n_restarts=2,
                  tol=1e-6, seed=42, monotone=True, mono_tau=.05,
                  learn_dispersion=True, phi_init=10., verbose=True, dp=True, basis="logcn", degree=2):

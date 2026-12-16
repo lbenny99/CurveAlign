@@ -1,6 +1,13 @@
 # CurveAlign
 
-CurveAlign extends TreeAlign to infer continuous copy-number dosage-response relationships from unpaired single-cell DNA and RNA data. This repository contains the library-size-adjusted MAP-EM model and the experiments and figure scripts used in our CPSC 536 project.
+CurveAlign extends TreeAlign to infer continuous copy-number dosage-response relationships from unpaired single-cell DNA and RNA data. 
+
+## Authors
+
+- Lucas Bennett
+- Kenneth Ofori-Amanfo
+
+Developed as a final project for CPSC 536 at the University of British Columbia.
 
 ## Setup
 
@@ -138,11 +145,7 @@ Figure 1 is schematic and requires no fitted results. Figure 3 also uses the fou
 
 ## Model
 
-The main implementation is `src/curvealign.py`. `LibrarySizeNBEM.fit()` accepts a cell-by-gene raw RNA count matrix and a clone-by-gene consensus CN matrix with aligned gene identifiers. Library sizes, when provided, are total UMI counts per RNA cell before gene selection. The `experiments/` directory contains the fitting and evaluation procedures, and `figures/` contains the plotting scripts.
-
-## Reproduction notes
-
-The quick three-method simulation and the public three-clone experiment have been tested on a clean local installation. The full fourteen-clone pipeline and complete benchmark sweep have not been independently rerun from a fresh checkout. Exact numerical reproduction of the full benchmark also depends on the original simulation settings and TreeAlign version; the original revision was not recorded. The three-clone script uses gene-alignment checks rather than the former 931-gene assertion; the public dataset yielded 1,793 eligible genes. The standalone SITKA wrapper preserves the settings from the original tree-construction notebook. It has not been rerun with real SITKA binaries or the full original genomic-bin data in this version.
+The main implementation is `src/curvealign.py`. `CurveAlign.fit()` accepts a cell-by-gene raw RNA count matrix and a clone-by-gene consensus CN matrix with aligned gene identifiers. Library sizes, when provided, are total UMI counts per RNA cell before gene selection. The `experiments/` directory contains the fitting and evaluation procedures, and `figures/` contains the plotting scripts.
 
 ## Reference
 

@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from src.curvealign import LibrarySizeNBEM
+from src.curvealign import CurveAlign
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL = dict(K=10, gamma=.5, n_restarts=2, max_iter=150, tol=1e-6, degree=2, verbose=True)
@@ -58,7 +58,7 @@ def run_treealign(X, CN, infer_s_score=True, repeat=3, dna_cells_per_clone=20, *
 def fit(X, CN, library_sizes, folder, seed=42):
     """CN is genes x clones here; the model accepts clones x genes."""
     folder.mkdir(parents=True,exist_ok=True)
-    model = LibrarySizeNBEM(**MODEL,seed=seed).fit(X,CN.T,library_sizes=library_sizes,offset_bins=32)
+    model = CurveAlign(**MODEL,seed=seed).fit(X,CN.T,library_sizes=library_sizes,offset_bins=32)
     model.save(folder)
     CN.to_csv(folder/'consensus_cn.csv')
     if library_sizes is not None:
