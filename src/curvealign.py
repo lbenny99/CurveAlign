@@ -1,4 +1,3 @@
-"""Minimal NB2 dosage-response model, generalized MAP-EM (no VI or Adam)."""
 import time
 from pathlib import Path
 import numpy as np
@@ -10,11 +9,13 @@ class CurveAlign:
     def __init__(self, K=10, gamma=.5, max_iter=150, n_restarts=2,
                  tol=1e-6, seed=42, monotone=True, mono_tau=.05,
                  learn_dispersion=True, phi_init=10., verbose=True, dp=True, basis="logcn", degree=2):
+
         self.K, self.gamma, self.max_iter, self.n_restarts = K, gamma, max_iter, n_restarts
         self.tol, self.seed, self.monotone, self.mono_tau = tol, seed, monotone, mono_tau
         self.learn_dispersion, self.phi_init, self.verbose = learn_dispersion, phi_init, verbose
         self.dp, self.basis = dp, basis
         self.degree = degree
+
         if degree not in (1,2): raise ValueError("degree must be 1 or 2")
         if basis not in ("logcn", "cn"):
             raise ValueError("Unknown dosage basis")
@@ -30,7 +31,7 @@ class CurveAlign:
         """
         start = time.perf_counter()
 
-        # 1. Align inputs and validate dimensions
+        # Validate dimensions
         if isinstance(X, pd.DataFrame) and isinstance(CN, pd.DataFrame):
             if (
                 not X.columns.is_unique
@@ -40,6 +41,7 @@ class CurveAlign:
                 raise ValueError('Gene identifiers must be unique and present in CN.')
             CN = CN.loc[:, X.columns]
 
+        #Set inputs
         self.cells = X.index if isinstance(X, pd.DataFrame) else pd.RangeIndex(len(X))
         self.genes = X.columns if isinstance(X, pd.DataFrame) else pd.RangeIndex(np.shape(X)[1])
         self.clones = CN.index if isinstance(CN, pd.DataFrame) else pd.RangeIndex(len(CN))
@@ -67,7 +69,7 @@ class CurveAlign:
         if N < 1 or G < 1 or C < 2 or K < 2 or self.gamma <= 0 or self.phi_init <= 0:
             raise ValueError('Need positive dimensions/dispersion/concentration and >=2 clones and components.')
 
-        # 2. Library-size factors and grouped log offsets
+        # Library-size factors and grouped log offsets
         # Without supplied library sizes, all factors are one (original model).
         if library_sizes is None:
             exposure = np.ones(N)
@@ -108,7 +110,7 @@ class CurveAlign:
                 flush=True,
             )
 
-        # 3. Dosage-response design and priors
+        # Dosage-response design and priors
         # theta = (log(mu), beta1, beta2), with beta2 omitted for degree 1.
         d = self._coord(CN).T  # genes x clones
         self.CN = CN.copy()
@@ -131,7 +133,7 @@ class CurveAlign:
         hist_x = np.concatenate([u for u, _ in hist])
         hist_n = np.concatenate([n for _, n in hist])
 
-        # 4. Likelihood, responsibilities and MAP objective
+        # Likelihood, responsibilities and MAP objective
         def gamma_terms(phi, gradient=False):
             f = phi[hist_gene]
             val = np.dot(hist_n, gammaln(hist_x + f) - gammaln(f))
@@ -217,7 +219,7 @@ class CurveAlign:
                 + (gamma - 1) * np.log1p(-v).sum()
             )
 
-        # 5. M-step updates
+        # M-step updates
         def minimize_if_improved(fun, x, bounds=None, steps=25):
             """Accept an L-BFGS-B update only if its objective does not worsen."""
             a, grad = fun(x)
@@ -328,7 +330,7 @@ class CurveAlign:
                 v[k] = max(cand, key=lambda x: a * np.log(x) + btail * np.log1p(-x))
             return m, s, v
 
-        # 6. Initialize and run generalized MAP-EM
+        # Initialize and run generalized MAP-EM
         best = None
         rng = np.random.default_rng(self.seed)
 
@@ -397,7 +399,7 @@ class CurveAlign:
                     m.copy(), s.copy(), v.copy(), np.array(trace),
                 )
 
-        # 7. Store fitted parameters and responsibilities
+        # Store fitted parameters and responsibilities
         _, theta, lp, pi, m, s, v, self.trace = best
         self.beta = np.pad(theta[:, 1:], ((0, 0), (0, 2 - P)))
         self.mu = np.exp(theta[:, 0])
